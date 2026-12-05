@@ -18,7 +18,7 @@
   <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
 
   <header class="topbar">
-    <span class="topbar__left">конспект</span>
+    <a class="topbar__left" href="#s1">конспект</a>
     <span class="topbar__right">
       <span class="topbar__brand">Sacred Men</span>
       <button class="icon-btn" id="menuBtn" aria-label="Оглавление" aria-expanded="false">
@@ -27,20 +27,22 @@
     </span>
   </header>
 
+  <nav class="rail" id="rail" aria-label="Навигация по разделам"></nav>
+
   <main class="deck" id="deck">
 
     <!-- 1. Титул -->
-    <section class="slide slide--hero" data-title="Грех уныния">
+    <section class="slide slide--hero is-visible" id="s1" data-title="Грех уныния">
       <div class="slide__inner">
         <div class="hero">
           <div class="hero__text">
             <p class="hero__kicker r">Грех, который убивает незаметно</p>
             <h1 class="hero__title r"><span class="split-letters">Грех уныния</span></h1>
             <p class="hero__question r">В какой сфере своей жизни вы&nbsp;сдались?</p>
-            <button class="btn btn--primary r" data-go="next">Начать <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-            <p class="hint r">Листайте стрелками, колесом мыши или свайпом</p>
+            <button class="btn btn--primary r" data-go="1">Читать <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+            <p class="hint r">Листайте вниз</p>
           </div>
-          <div class="hero__art" data-parallax>
+          <div class="hero__art" data-parallax data-scroll-parallax>
             <img class="sketch" src="assets/img/crop/hero.jpg" alt="Уставший мужчина в красном худи сидит с телефоном в руках">
           </div>
         </div>
@@ -48,7 +50,7 @@
     </section>
 
     <!-- 2. Тихий уход -->
-    <section class="slide" data-title="В какой сфере вы сдались?">
+    <section class="slide" id="s2" data-title="В какой сфере вы сдались?">
       <div class="slide__inner">
         <div class="split split--center">
           <div>
@@ -68,7 +70,7 @@
     </section>
 
     <!-- 3. Грех — это сила -->
-    <section class="slide" data-title="Грех — это сила">
+    <section class="slide" id="s3" data-title="Грех — это сила">
       <div class="slide__inner">
         <div class="narrow">
           <p class="r">Прежде чем говорить об унынии и лености (<i>sloth</i>, англ.), нужно поговорить о грехе, ведь поверхностное понимание греха ведёт к поверхностной борьбе с ним. Грех — это нечто большее, чем просто нарушение Божьих установлений.</p>
@@ -84,10 +86,10 @@
     </section>
 
     <!-- 4. Притчи 24 -->
-    <section class="slide" data-title="Разрушенная стена">
+    <section class="slide" id="s4" data-title="Разрушенная стена">
       <div class="slide__inner">
-        <div class="split split--center split--art-first">
-          <figure class="art r">
+        <div class="split split--center split--art-wide">
+          <figure class="art art--bleed r" data-scroll-parallax>
             <img class="sketch sketch--slow" src="assets/img/crop/wall.jpg" alt="Разрушенная кирпичная стена, заросшая терновником">
             <figcaption class="caption">Притчи, глава 24</figcaption>
           </figure>
@@ -102,7 +104,7 @@
     </section>
 
     <!-- 5. accidia -->
-    <section class="slide" data-title="Accidia — отравление воли">
+    <section class="slide" id="s5" data-title="Accidia — отравление воли">
       <div class="slide__inner">
         <div class="narrow">
           <div class="word r">
@@ -118,7 +120,7 @@
     </section>
 
     <!-- 6. Лень отравляет волю -->
-    <section class="slide" data-title="Лень крадёт будущее">
+    <section class="slide" id="s6" data-title="Лень крадёт будущее">
       <div class="slide__inner">
         <div class="split split--center">
           <div>
@@ -142,7 +144,7 @@
     </section>
 
     <!-- 7. Требования любви -->
-    <section class="slide" data-title="Требования любви">
+    <section class="slide" id="s7" data-title="Требования любви">
       <div class="slide__inner">
         <div class="narrow">
           <h2 class="title-red center r">Требования любви</h2>
@@ -158,7 +160,7 @@
     </section>
 
     <!-- 8. Трудоголик -->
-    <section class="slide" data-title="Трудоголик тоже может быть ленивым" id="workaholic">
+    <section class="slide" id="workaholic" data-title="Трудоголик тоже может быть ленивым" data-mode="body">
       <div class="slide__inner">
         <div class="stack">
           <div class="split split--top">
@@ -185,7 +187,7 @@
               </ul>
             </div>
           </div>
-          <figure class="art art--wide r">
+          <figure class="art art--wide art--bleed r" data-scroll-parallax>
             <img class="sketch" src="assets/img/crop/sofa.jpg" alt="Мужчина сидит на диване с телефоном, рядом играет ребёнок, жена моет посуду, бабушка уходит">
             <figcaption class="soul-caption"><span class="mark mark--pink">Он присутствует физически</span>, но отсутствует духовно. Он находится в комнате, но не участвует в самой жизни.</figcaption>
           </figure>
@@ -195,12 +197,12 @@
     </section>
 
     <!-- 9. Талант -->
-    <section class="slide" data-title="Искажённое представление о Боге">
+    <section class="slide" id="s9" data-title="Искажённое представление о Боге">
       <div class="slide__inner">
         <div class="stack">
           <h2 class="h2 r">Конечная цель уныния, праздности и лени — <span class="u">исказить ваше представление о Боге</span></h2>
-          <div class="split split--top">
-            <figure class="art r">
+          <div class="split split--center split--art-wide">
+            <figure class="art art--bleed r" data-scroll-parallax>
               <img class="sketch sketch--slow" src="assets/img/crop/talent.jpg" alt="Слуга закапывает талант, господин уходит вдаль">
               <figcaption class="caption">Матфей, глава 25</figcaption>
             </figure>
@@ -216,7 +218,7 @@
     </section>
 
     <!-- 10. Как побороть -->
-    <section class="slide" data-title="Как побороть уныние?">
+    <section class="slide" id="s10" data-title="Как побороть уныние?">
       <div class="slide__inner">
         <div class="stack">
           <h2 class="h2 center r">Как нам побороть уныние, праздность и&nbsp;лень?</h2>
@@ -237,14 +239,14 @@
     </section>
 
     <!-- 11. Евангелие -->
-    <section class="slide" data-title="Антидот: Евангелие">
+    <section class="slide" id="s11" data-title="Антидот: Евангелие">
       <div class="slide__inner">
-        <div class="split split--top">
+        <div class="split split--center">
           <div>
             <p class="r">В Послании к Римлянам 12:1 сказано:</p>
             <blockquote class="scripture scripture--big r">«милосердием Божиим, представьте тела ваши в жертву живую».</blockquote>
             <p class="r">За этими словами стоит всё содержание предыдущих одиннадцати глав, излагающих Евангелие:</p>
-            <figure class="art art--cross art--soft r">
+            <figure class="art art--cross r" data-scroll-parallax>
               <img class="sketch sketch--slow" src="assets/img/gen/cross.jpg" alt="Крест на холме в лучах света">
             </figure>
           </div>
@@ -265,9 +267,9 @@
     </section>
 
     <!-- 12. Страсть по Богу -->
-    <section class="slide" data-title="Противоядие — страсть по Богу">
+    <section class="slide" id="s12" data-title="Противоядие — страсть по Богу">
       <div class="slide__inner">
-        <div class="split split--center">
+        <div class="split split--center split--art-right">
           <div>
             <h2 class="h2 r">Противоядие — это страсть по Богу</h2>
             <p class="r"><b>Римлянам 12:11:</b> <span class="scripture-inline">В усердии не ослабевайте, духом пламенейте, Господу служите.</span></p>
@@ -290,7 +292,7 @@
     </section>
 
     <!-- 13. VS -->
-    <section class="slide" data-title="Уныние шепчет vs Евангелие отвечает">
+    <section class="slide" id="s13" data-title="Уныние шепчет vs Евангелие отвечает">
       <div class="slide__inner">
         <div class="stack">
           <h2 class="vs-title r"><span>Уныние шепчет</span><em>vs</em><span>Евангелие отвечает</span></h2>
@@ -321,7 +323,7 @@
     </section>
 
     <!-- 14. Оружие -->
-    <section class="slide" data-title="Уныние — смертоносное оружие">
+    <section class="slide" id="s14" data-title="Уныние — смертоносное оружие">
       <div class="slide__inner">
         <div class="split split--center">
           <div>
@@ -343,7 +345,7 @@
     </section>
 
     <!-- 15. Вопросы -->
-    <section class="slide" data-title="Вопросы к себе">
+    <section class="slide" id="s15" data-title="Вопросы к себе">
       <div class="slide__inner">
         <div class="qbox r" id="qbox" data-lang="ru">
           <div class="qbox__deco" aria-hidden="true"><span>?</span><span>?</span><span>?</span></div>
@@ -384,7 +386,7 @@
     </section>
 
     <!-- 16. Задайте вопрос -->
-    <section class="slide slide--calm" data-title="Задайте вопрос Святому Духу">
+    <section class="slide slide--calm" id="s16" data-title="Задайте вопрос Святому Духу">
       <div class="slide__inner">
         <div class="split split--center">
           <div>
@@ -405,9 +407,9 @@
     </section>
 
     <!-- 17. Финал -->
-    <section class="slide slide--final" data-title="Вставайте">
+    <section class="slide slide--final" id="s17" data-title="Вставайте">
       <div class="slide__inner">
-        <div class="split split--center">
+        <div class="split split--center split--art-right">
           <div>
             <p class="lead r">Переходите в <span class="u">наступление</span>. Умерщвляйте грех, иначе грех умертвит вас, — но делайте это по-евангельски: в свете Божьего милосердия.</p>
             <p class="final-words">
@@ -419,23 +421,15 @@
               <span class="fw" style="--f:5">Пламенейте духом.</span>
               <span class="fw fw--red" style="--f:6">Служите Господу.</span>
             </p>
-            <button class="btn btn--ghost r" data-go="0">↺ Сначала</button>
+            <button class="btn btn--ghost r" data-go="0">↑ Наверх</button>
           </div>
-          <figure class="art art--rise art--soft r">
+          <figure class="art art--rise art--bleed r" data-scroll-parallax>
             <img class="sketch sketch--slow" src="assets/img/gen/rise.jpg" alt="Мужчина встаёт с дивана и идёт навстречу свету">
           </figure>
         </div>
       </div>
     </section>
   </main>
-
-  <nav class="controls" aria-label="Навигация по слайдам">
-    <button class="icon-btn" id="prevBtn" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="dots" id="dots"></div>
-    <span class="counter" id="counter">1 / 17</span>
-    <button class="icon-btn" id="nextBtn" aria-label="Следующий слайд"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="icon-btn icon-btn--fs" id="fsBtn" aria-label="Полноэкранный режим"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  </nav>
 
   <div class="menu" id="menu" aria-hidden="true">
     <div class="menu__panel">

@@ -1,4 +1,4 @@
-/* Sacred Men — «Грех уныния»: движок слайдов и интерактив */
+/* Sacred Men — «Грех уныния»: скролл-анимации, параллакс и интерактив */
 (() => {
   'use strict';
 
@@ -8,209 +8,165 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
   const bar = $('.progress__bar');
-  const counter = $('#counter');
-  const dotsWrap = $('#dots');
-  const prevBtn = $('#prevBtn');
-  const nextBtn = $('#nextBtn');
+  const rail = $('#rail');
   const menu = $('#menu');
   const menuList = $('#menuList');
   const menuBtn = $('#menuBtn');
 
-  let current = -1;
-  let lockUntil = 0;
+  let activeIdx = 0;
 
   /* ---------- Подготовка разметки ---------- */
-  // порядковые задержки появления
   slides.forEach(slide => $$('.r', slide).forEach((el, i) => el.style.setProperty('--i', i)));
 
-  // заголовок по буквам
   $$('.split-letters').forEach(el => {
     const text = el.textContent;
     el.textContent = '';
     el.setAttribute('aria-label', text);
-    [...text].forEach((ch, i) => {
-      const s = document.createElement('span');
-      s.className = 'ch';
-      s.setAttribute('aria-hidden', 'true');
-      s.style.setProperty('--c', i);
-      s.textContent = ch === ' ' ? '\u00A0' : ch;
-      el.appendChild(s);
+    let idx = 0;
+    text.split(' ').forEach((word, wi, arr) => {
+      const w = document.createElement('span');
+      w.className = 'word-nowrap';
+      w.setAttribute('aria-hidden', 'true');
+      [...word].forEach(ch => {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.style.setProperty('--c', idx++);
+        s.textContent = ch;
+        w.appendChild(s);
+      });
+      el.appendChild(w);
+      if (wi < arr.length - 1) {
+        el.appendChild(document.createTextNode(' '));
+        idx++;
+      }
     });
   });
 
-  // точки и оглавление
+  // правые точки-индикаторы и оглавление
   slides.forEach((slide, i) => {
-    const title = slide.dataset.title || `Слайд ${i + 1}`;
+    const title = slide.dataset.title || `Раздел ${i + 1}`;
+
     const d = document.createElement('button');
-    d.className = 'dot';
+    d.className = 'rail__dot';
     d.setAttribute('aria-label', `${i + 1}. ${title}`);
     d.title = title;
-    d.addEventListener('click', () => go(i));
-    dotsWrap.appendChild(d);
+    d.addEventListener('click', () => scrollToSlide(i));
+    rail.appendChild(d);
 
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.innerHTML = `<span>${i + 1}</span>${title}`;
-    b.addEventListener('click', () => { closeMenu(); go(i); });
+    b.addEventListener('click', () => { closeMenu(); scrollToSlide(i); });
     li.appendChild(b);
     menuList.appendChild(li);
   });
-  const dots = $$('.dot', dotsWrap);
+  const railDots = $$('.rail__dot', rail);
   const menuItems = $$('button', menuList);
 
-  /* ---------- Переход ---------- */
-  function go(n, opts = {}) {
-    n = Math.max(0, Math.min(total - 1, n));
-    if (n === current) return;
-    const prev = current;
-    current = n;
-    lockUntil = Date.now() + 750;
+  function scrollToSlide(idx) {
+    const target = slides[Math.max(0, Math.min(total - 1, idx))];
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
-    slides.forEach((s, i) => {
-      const active = i === n;
-      s.classList.toggle('is-active', active);
-      s.classList.toggle('is-past', i < n);
-      s.setAttribute('aria-hidden', String(!active));
-      s.inert = !active;
+  function setActive(idx) {
+    if (idx === activeIdx && railDots[idx]?.classList.contains('is-on')) return;
+    activeIdx = idx;
+    railDots.forEach((d, i) => d.classList.toggle('is-on', i === idx));
+    menuItems.forEach((b, i) => b.classList.toggle('is-on', i === idx));
+  }
+  setActive(0);
+
+  /* ---------- Появление секций при скролле ---------- */
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
     });
-    const inner = $('.slide__inner', slides[n]);
-    inner.scrollTop = 0;
-    checkTall(inner);
+  }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
 
-    bar.style.width = `${((n + 1) / total) * 100}%`;
-    counter.textContent = `${n + 1} / ${total}`;
-    dots.forEach((d, i) => d.classList.toggle('is-on', i === n));
-    menuItems.forEach((b, i) => b.classList.toggle('is-on', i === n));
-    prevBtn.disabled = n === 0;
-    nextBtn.disabled = n === total - 1;
-
-    if (!opts.noHash) history.replaceState(null, '', `#${n + 1}`);
-    if (prev !== -1) onLeave(slides[prev]);
-    onEnter(slides[n]);
-  }
-  const next = () => go(current + 1);
-  const prev = () => go(current - 1);
-
-  // если контент выше экрана — выравниваем по верху, чтобы можно было прокрутить
-  function checkTall(inner) {
-    inner.classList.remove('is-tall');
-    if (inner.scrollHeight > inner.clientHeight + 4) inner.classList.add('is-tall');
-  }
-  window.addEventListener('resize', () => {
-    if (current >= 0) checkTall($('.slide__inner', slides[current]));
+  slides.forEach(s => {
+    if (!s.classList.contains('is-visible')) revealObserver.observe(s);
   });
 
-  /* ---------- Управление ---------- */
-  prevBtn.addEventListener('click', prev);
-  nextBtn.addEventListener('click', next);
+  /* ---------- Прогресс, активный раздел и скролл-параллакс ---------- */
+  const parallaxEls = $$('[data-scroll-parallax]');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ticking = false;
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+      bar.style.width = `${pct}%`;
+
+      // активная секция (ближайшая к центру экрана)
+      const mid = window.innerHeight * 0.42;
+      let best = 0, bestDist = Infinity;
+      for (let i = 0; i < total; i++) {
+        const rect = slides[i].getBoundingClientRect();
+        const dist = Math.abs(rect.top + Math.min(rect.height, window.innerHeight) * 0.35 - mid);
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      }
+      setActive(best);
+
+      // мягкий скролл-параллакс для иллюстраций
+      if (!reduceMotion) {
+        const vh = window.innerHeight;
+        parallaxEls.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.bottom < -100 || rect.top > vh + 100) return;
+          const progress = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+          const shift = Math.max(-22, Math.min(22, progress * -28));
+          el.style.setProperty('--sy', `${shift.toFixed(1)}px`);
+        });
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Кнопки перехода и клавиатура ---------- */
   $$('[data-go]').forEach(b => b.addEventListener('click', () => {
-    const v = b.dataset.go;
-    v === 'next' ? next() : go(parseInt(v, 10));
+    const v = parseInt(b.dataset.go, 10);
+    if (!Number.isNaN(v)) scrollToSlide(v);
   }));
 
   document.addEventListener('keydown', e => {
     if (menu.classList.contains('is-open')) { if (e.key === 'Escape') closeMenu(); return; }
     const tag = (e.target.tagName || '').toLowerCase();
-    if (['input', 'textarea'].includes(tag) && e.key === ' ') return;
-    switch (e.key) {
-      case 'ArrowRight': case 'PageDown': next(); e.preventDefault(); break;
-      case ' ':
-        if (tag === 'button' || tag === 'label') return;
-        next(); e.preventDefault(); break;
-      case 'ArrowLeft': case 'PageUp': prev(); e.preventDefault(); break;
-      case 'Home': go(0); break;
-      case 'End': go(total - 1); break;
-      case 'f': case 'F': case 'а': case 'А': toggleFs(); break;
-      case 'm': case 'M': case 'ь': case 'Ь': openMenu(); break;
-    }
+    if (['input', 'textarea'].includes(tag)) return;
+    if (e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') openMenu();
   });
 
-  // колесо мыши: листаем, только если слайд не прокручивается дальше
-  let wheelAcc = 0, wheelTimer;
-  window.addEventListener('wheel', e => {
-    if (menu.classList.contains('is-open')) return;
-    const inner = $('.slide__inner', slides[current]);
-    const dy = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    const canDown = inner.scrollTop + inner.clientHeight < inner.scrollHeight - 2;
-    const canUp = inner.scrollTop > 2;
-    if ((dy > 0 && canDown) || (dy < 0 && canUp)) { wheelAcc = 0; return; }
-    if (Date.now() < lockUntil) return;
-    wheelAcc += dy;
-    clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(() => (wheelAcc = 0), 200);
-    if (wheelAcc > 60) { wheelAcc = 0; next(); }
-    else if (wheelAcc < -60) { wheelAcc = 0; prev(); }
-  }, { passive: true });
-
-  // свайпы
-  let tx = 0, ty = 0, tt = 0, startScroll = 0;
-  window.addEventListener('touchstart', e => {
-    const t = e.touches[0];
-    tx = t.clientX; ty = t.clientY; tt = Date.now();
-    startScroll = $('.slide__inner', slides[current]).scrollTop;
-  }, { passive: true });
-  window.addEventListener('touchend', e => {
-    if (menu.classList.contains('is-open')) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - tx, dy = t.clientY - ty;
-    if (Date.now() - tt > 900) return;
-    const inner = $('.slide__inner', slides[current]);
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      dx < 0 ? next() : prev();
-    } else if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.5) {
-      // вертикальный свайп — только у края прокрутки
-      const atBottom = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 4;
-      const atTop = inner.scrollTop <= 4;
-      if (dy < 0 && atBottom && startScroll >= inner.scrollHeight - inner.clientHeight - 4) next();
-      if (dy > 0 && atTop && startScroll <= 4) prev();
-    }
-  }, { passive: true });
-
-  window.addEventListener('hashchange', () => {
-    const n = parseInt(location.hash.slice(1), 10);
-    if (n >= 1 && n <= total) go(n - 1, { noHash: true });
-  });
+  // Поддержка прямых ссылок #1..#17 или #s1..#s17
+  function handleHash() {
+    const h = location.hash.replace(/^#s?/, '');
+    const n = parseInt(h, 10);
+    if (n >= 1 && n <= total) scrollToSlide(n - 1);
+  }
+  if (location.hash) setTimeout(handleHash, 80);
+  window.addEventListener('hashchange', handleHash);
 
   /* ---------- Меню ---------- */
-  function openMenu() { menu.classList.add('is-open'); menu.setAttribute('aria-hidden', 'false'); menuBtn.setAttribute('aria-expanded', 'true'); menuItems[current]?.focus(); }
+  function openMenu() { menu.classList.add('is-open'); menu.setAttribute('aria-hidden', 'false'); menuBtn.setAttribute('aria-expanded', 'true'); menuItems[activeIdx]?.focus(); }
   function closeMenu() { menu.classList.remove('is-open'); menu.setAttribute('aria-hidden', 'true'); menuBtn.setAttribute('aria-expanded', 'false'); }
   menuBtn.addEventListener('click', openMenu);
   $('#menuClose').addEventListener('click', closeMenu);
   menu.addEventListener('click', e => { if (e.target === menu) closeMenu(); });
 
-  /* ---------- Полноэкранный режим ---------- */
-  const fsBtn = $('#fsBtn');
-  const fsSupported = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-  if (!fsSupported) fsBtn.hidden = true;
-  function toggleFs() {
-    if (!fsSupported) return;
-    const el = document.documentElement;
-    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-      (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
-    } else {
-      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    }
-  }
-  fsBtn.addEventListener('click', toggleFs);
-
-  /* ---------- Хуки слайдов ---------- */
-  function onEnter(slide) {
-    if (slide.id === 'workaholic') setMode(slide, 'body');
-  }
-  function onLeave(slide) {
-    // сброс интерактива, чтобы при возврате всё началось заново
-    const steal = $('#steal', slide);
-    if (steal) resetSteal();
-    $$('.flip', slide).forEach(f => f.setAttribute('aria-pressed', 'false'));
-    if (slide.contains(breath)) stopBreath();
-  }
-
-  /* 1. Параллакс иллюстрации на титуле */
+  /* 1. Параллакс иллюстрации на титуле за мышью (ПК) */
   const par = $('[data-parallax]');
-  if (par && matchMedia('(hover: hover)').matches) {
+  if (par && !reduceMotion && matchMedia('(hover: hover)').matches) {
     window.addEventListener('mousemove', e => {
-      if (current !== 0) return;
-      const x = (e.clientX / innerWidth - .5) * -18;
+      if (window.scrollY > window.innerHeight) return;
+      const x = (e.clientX / innerWidth - .5) * -16;
       const y = (e.clientY / innerHeight - .5) * -10;
       par.style.setProperty('--px', `${x}px`);
       par.style.setProperty('--py', `${y}px`);
@@ -240,17 +196,16 @@
   });
 
   /* 8. Физически / Духовно */
-  function setMode(slide, mode) {
-    slide.dataset.mode = mode;
-    $$('[data-mode]', slide).forEach(b => {
-      if (b === slide) return;
+  const work = $('#workaholic');
+  function setMode(mode) {
+    work.dataset.mode = mode;
+    $$('.seg__btn[data-mode]', work).forEach(b => {
       const on = b.dataset.mode === mode;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', String(on));
     });
   }
-  const work = $('#workaholic');
-  $$('.seg__btn[data-mode]', work).forEach(b => b.addEventListener('click', () => setMode(work, b.dataset.mode)));
+  $$('.seg__btn[data-mode]', work).forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
   /* 12. Сердце — угольки и «разгорание» */
   const heart = $('#heart');
@@ -278,7 +233,7 @@
   const flipAll = $('#flipAll');
   flipAll.addEventListener('click', () => {
     const anyClosed = flips.some(f => f.getAttribute('aria-pressed') !== 'true');
-    flips.forEach((f, i) => setTimeout(() => f.setAttribute('aria-pressed', String(anyClosed)), i * 180));
+    flips.forEach((f, i) => setTimeout(() => f.setAttribute('aria-pressed', String(anyClosed)), i * 160));
   });
 
   /* 15. Язык вопросов */
@@ -326,9 +281,4 @@
       }
     }, 1000);
   });
-
-  /* ---------- Старт ---------- */
-  const start = parseInt(location.hash.slice(1), 10);
-  go(start >= 1 && start <= total ? start - 1 : 0, { noHash: !(start >= 1) });
-  window.addEventListener('load', () => checkTall($('.slide__inner', slides[current])));
 })();
